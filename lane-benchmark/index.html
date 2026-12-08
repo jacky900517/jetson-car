@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lane Lab · 車道影片 Benchmark</title>
+  <link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/" aria-label="Lane Lab 首頁"><span class="brand-icon">╱╱</span> LANE<span>LAB</span></a><span class="top-title">車道影片 · 效能實驗室</span><span class="device" id="device">正在連接 Mac…</span></header>
+<main>
+  <div class="heading"><div><div class="eyebrow">VIDEO SEGMENTATION / BENCHMARK</div><h1>看見模型的每一幀。</h1><p>播放你的跑道影片，對照分割結果，量測實際處理速度。</p></div><span class="status" id="state" role="status" data-state="idle">連線中</span></div>
+  <div class="workspace">
+    <aside class="panel controls">
+      <div class="section-heading"><h2>測試設定</h2><span class="step">01</span></div>
+      <label for="video">影片</label><select id="video" disabled></select><p class="field-note" id="videoInfo">讀取影片資料…</p>
+      <label for="backend">運算裝置</label><select id="backend" disabled></select>
+      <label for="mode">執行模式</label><select id="mode"><option value="playback">原速預覽</option><option value="benchmark">全速 Benchmark</option></select>
+      <p class="field-note" id="modeHelp">依影片幀率播放；效能不足時慢播，每幀都會辨識。</p>
+      <div class="range-label"><label for="confidence">信心門檻</label><output id="confidenceValue" for="confidence">0.25</output></div><input type="range" id="confidence" min="0.05" max="0.9" step="0.05" value="0.25">
+      <button class="primary" id="start" disabled><span>▶</span> 開始預覽</button>
+      <div class="secondary-actions"><button id="pause" disabled>暫停</button><button id="stop" disabled>停止測試</button></div>
+      <div class="model-card"><div class="model-dot"></div><div><strong>YOLO26n-seg</strong><p>自訓練車道標線 · lane</p><small>640 × 640 · batch 1 · NMS-free</small></div></div>
+      <p class="field-note note">暖機 10 幀後開始計時。切換設定請先停止目前測試。</p>
+    </aside>
+    <section class="viewer-area" aria-label="影片預覽與效能">
+      <div class="panel viewer">
+        <div class="viewer-head"><div><span class="dot"></span><strong id="clipTitle">等待開始</strong></div><span id="frameCount">0 幀</span></div>
+        <div class="run-settings" id="runSettings">本輪設定會顯示在這裡</div>
+        <div class="panel-labels"><span>原始影片 <small>ORIGINAL</small></span><span><i></i> 車道遮罩 <small>PREDICTION</small></span></div>
+        <div class="screen" id="screen"><img id="frame" alt="左側為原始影片，右側為同一影格的車道分割結果" hidden><div id="placeholder"><div class="road-symbol">╱ ┆ ╲</div><h3>準備好，開始看看成果。</h3><p>選擇影片與運算裝置，再按「開始預覽」。</p></div></div>
+        <div class="timeline"><progress id="progress" value="0" max="1" aria-label="影片處理進度"></progress><div><span id="videoTime">00:00 / 00:00</span><span id="detections">尚未開始推論</span></div></div>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div class="metric-grid">
+        <article class="panel metric accent"><span>模型推論速度</span><div><strong id="inferenceFps">—</strong><small>FPS</small></div><p>只計推論，含裝置傳輸與同步</p></article>
+        <article class="panel metric"><span>完整處理速度</span><div><strong id="pipelineFps">—</strong><small>FPS</small></div><p>解碼 → 遮罩 → 預覽影像編碼</p></article>
+        <article class="panel metric"><span>推論延遲 P95</span><div><strong id="p95">—</strong><small>ms</small></div><p>95% 影格的推論耗時低於此值</p></article>
+        <article class="panel metric"><span>程序記憶體</span><div><strong id="memory">—</strong><small>MB</small></div><p>伺服器 RSS，非單獨 GPU 用量</p></article>
+      </div>
+      <div class="panel breakdown"><div class="section-heading"><h2>每幀時間分布</h2><span class="subtle" id="sampleCount">暖機不計入統計</span></div><div id="stageBar" class="stage-bar" aria-label="平均每幀各階段耗時"></div><div class="stage-legend" id="stages"></div><div class="preview-meta"><span>瀏覽器實際更新 <b id="browserFps">0.0</b> FPS</span><span>預覽只取最新結果；Benchmark 仍處理每一幀</span></div></div>
+    </section>
+  </div>
+  <section class="panel history"><div class="section-heading"><div><div class="eyebrow">RUN HISTORY</div><h2>每一次測試，都留下依據。</h2></div><button id="refreshHistory">重新整理</button></div><p class="field-note">同影片、模型、門檻與輸入尺寸才適合比較；Mac 與 Orin 的後端及精度會一併記錄。</p><div class="table-wrap"><table><thead><tr><th>時間／影片</th><th>裝置／後端</th><th>模式／狀態</th><th>幀數</th><th>完整 FPS</th><th>推論 P95</th><th>報告</th></tr></thead><tbody id="history"></tbody></table></div><p class="empty-history" id="emptyHistory">尚無測試紀錄。完成或停止測試後，報告會自動儲存。</p></section>
+  <footer><span>目前模型辨識的是車道標線。近距離大彎仍可能漏檢，請對照原始畫面。</span><span>本機影片測試 · 無車輛控制</span></footer>
+</main>
+</body></html>

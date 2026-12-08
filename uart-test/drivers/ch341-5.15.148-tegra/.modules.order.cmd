@@ -1,0 +1,1 @@
+cmd_/home/jetson/project/uart-test/drivers/ch341-5.15.148-tegra/modules.order := {   echo /home/jetson/project/uart-test/drivers/ch341-5.15.148-tegra/ch341.ko; :; } | awk '!x[$$0]++' - > /home/jetson/project/uart-test/drivers/ch341-5.15.148-tegra/modules.order

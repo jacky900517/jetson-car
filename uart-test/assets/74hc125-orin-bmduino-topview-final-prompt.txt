@@ -1,0 +1,12 @@
+Edit this wiring diagram to correct ONLY the bad green output wiring and improve connector clarity. Preserve the DIP-14 notch-up top view, correct pin numbering, title, left/right panels, blue return, red supply, all ground connections, and NO capacitor.
+
+IMPORTANT: the present green wire at pin3 is wrongly tied to the pin7 ground, and the other green output wrongly starts at the bottom of the chip. REMOVE both of those erroneous green output wires completely. Keep the separate green input from Orin Pin8 TX to IC pin2 1A unchanged.
+
+Instead of a long tangled output wire, use MATCHED NET LABELS to indicate the one wire from IC pin3 to MB D0:
+- At IC pin3 1Y, the third metal leg from the top on the LEFT: draw a short green wire going LEFT from this exact leg, then to a GREEN outlined capsule labeled "A". Place nearby text "接 MB D0". This short pin3 wire must touch no other pin and no ground.
+- At MB D0 RX: draw a short green wire entering it from the left, with a matching GREEN outlined capsule labeled "A" at its other end. Place nearby text "接 IC 第 3 腳".
+- There must be NO green output wire coming from any right-hand IC pin or from the bottom of the IC body.
+- Add a clear legend below the chip: "綠色 A ↔ A：同一條導線（IC 3 → MB D0）".
+- Make IC pin3 and IC pin7 GND visibly separate. Pin7 connects ONLY to the black ground symbol. There must be NO continuous green path or green/black junction between pin3 and pin7.
+
+Use the freed bottom area to keep this legend and the unused pin note legible. Preserve all other correct circuit meanings. Red supply goes to IC14. IC1 and IC7 are grounded. Blue connects MB D1 to Orin Pin10 and no chip pin. Orin Pin6 and MB GND are connected by the black horizontal common-ground wire. Make wire endpoints at IC1,2,3,7,14 visibly contact their metal legs, moving the text labels a little above or below the wires if necessary. No capacitor.

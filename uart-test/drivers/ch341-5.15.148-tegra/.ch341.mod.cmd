@@ -1,0 +1,1 @@
+cmd_/home/jetson/project/uart-test/drivers/ch341-5.15.148-tegra/ch341.mod := printf '%s\n'   ch341.o | awk '!x[$$0]++ { print("/home/jetson/project/uart-test/drivers/ch341-5.15.148-tegra/"$$0) }' > /home/jetson/project/uart-test/drivers/ch341-5.15.148-tegra/ch341.mod

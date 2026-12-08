@@ -1,0 +1,9 @@
+{
+  "url": "https://gitlab.com/nvidia/nv-tegra/3rdparty/canonical/linux-jammy/-/raw/jetson_36.4.7/drivers/usb/serial/ch341.c",
+  "tag": "jetson_36.4.7",
+  "sha256": "f66d070eab6235b8a5c7a06a283d2feecb8fa3d81bc1323c847c2d2cbf7bd410",
+  "build_headers": "/lib/modules/5.15.148-tegra/build",
+  "usb_id": "1a86:7523",
+  "commit": "1a9075adac170fa159a97ded84cd2a482de31e8f",
+  "pinned_url": "https://gitlab.com/nvidia/nv-tegra/3rdparty/canonical/linux-jammy/-/raw/1a9075adac170fa159a97ded84cd2a482de31e8f/drivers/usb/serial/ch341.c"
+}

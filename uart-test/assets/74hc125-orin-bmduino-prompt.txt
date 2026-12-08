@@ -1,0 +1,33 @@
+Use case: infographic-diagram.
+Create one precise, high-resolution landscape electrical wiring diagram in Traditional Chinese, intended as a practical bench wiring guide. White background, crisp professional electronics manual style, large readable sans-serif Traditional Chinese labels, flat clean vector-like drawing rendered as a raster image, generous spacing, no decorative photos. Aim for 2048 x 1536 pixels or similar readable landscape aspect ratio.
+
+Title exactly: "74HC125 UART 接線圖"
+Subtitle exactly: "Jetson Orin Nano（J12）→ BM53A367A｜3.3V 邏輯｜115200 baud"
+
+This is the previously tested Orin 40-pin header circuit, NOT the new USB-UART experiment. Show three clear blocks across the upper two thirds:
+LEFT: "Jetson Orin Nano" and "J12 實體腳位", with only four explicitly labeled terminals: "Pin 1 · 3.3V", "Pin 8 · TX", "Pin 10 · RX", "Pin 6 · GND".
+CENTER: "U1 · 74HC125" with one non-inverting buffer triangle. It is a FUNCTIONAL schematic, NOT physical package positioning: input terminal "2 · 1A", output terminal "3 · 1Y", power terminal "14 · VCC", enable terminal "1 · /OE", ground terminal "7 · GND". /OE is active LOW and must be tied to ground. A high input yields a high output; do not draw an inverting bubble on the signal output.
+RIGHT: "BM53A367A" / "MB", with "D0 · RX", "D1 · TX", "GND". Add the note "MB 獨立供電".
+
+STRICT NETLIST, must be exact:
+1. RED supply wire: Orin J12 physical Pin 1 (3.3V) to U1 IC pin 14 (VCC). This red power net never connects to any MB power terminal.
+2. GREEN forward UART path, arrows LEFT TO RIGHT: Orin physical Pin 8 TX -> U1 IC pin 2 input 1A; U1 IC pin 3 output 1Y -> MB D0 RX.
+3. BLUE return UART wire, arrow RIGHT TO LEFT: MB D1 TX -> Orin physical Pin 10 RX, directly bypassing U1. Route this wire in an unobstructed corridor below the buffer block and above ground.
+4. BLACK ground net: Orin physical Pin 6 GND -> U1 IC pin 7 GND AND U1 IC pin 1 /OE AND MB GND. Ground symbols consistently denote this one common ground. Explicitly label "/OE 接 GND：啟用輸出".
+5. "C1 · 0.1 µF（100 nF）" is a capacitor across U1 14/VCC and GND, placed close to U1. Use a proper two-plate capacitor symbol, not a wire or resistor. Label "靠近 IC 放置". Its ground symbol connects to the common GND. Do not short the red 3.3V net to ground.
+6. No direct parallel Orin TX-to-MB D0 wire; the forward signal must pass through U1.
+
+BOTTOM LEFT: a compact three-row note panel titled "未使用通道（以下為 IC 腳號）" with exact rows:
+"4、10、13（/OE）→ 3.3V"
+"5、9、12（A）→ GND"
+"6、8、11（Y）→ 留空"
+Do not draw these unused output pins connected to ground.
+
+BOTTOM RIGHT: a smaller separate 14-pin DIP top-view pinout inset, titled "DIP-14 頂視圖 · 缺口朝上". It must have exactly 7 pins on each side and a notch at the top, dot near pin1. Left side TOP to BOTTOM: "1 /OE1", "2 1A", "3 1Y", "4 /OE2", "5 2A", "6 2Y", "7 GND". Right side TOP to BOTTOM: "14 VCC", "13 /OE4", "12 4A", "11 4Y", "10 /OE3", "9 3A", "8 3Y". This inset is pin identification only, clearly separated from the main functional schematic.
+
+Footer exact key notes:
+"Orin 使用 J12 實體腳位編號；IC 使用 74HC125 腳號。"
+"MB 與 Orin 共地，兩板電源不互接。"
+"本圖使用 74HC125，VCC = 3.3V。"
+
+Electrical correctness is more important than decoration. Every wire endpoint must land on the specified terminal. Use filled junction dots only at real electrical connections. Avoid wire crossings; if unavoidable use a bridge with no connection dot. Do not invent extra components, 5V supplies, USB connections, breadboard hole positions, or an extra buffer on the return path. All labels and pin numbers must be clearly legible.

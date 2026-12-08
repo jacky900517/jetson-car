@@ -1,0 +1,4 @@
+Make only these two small corrections to this diagram, preserving all other content, geometry, labels, DIP pin order, ground symbols, blue route and red route unchanged:
+1. Between the LEFT green oval "A" and the chip's "3 1Y" label, REVERSE the green arrowhead. It must point LEFT toward oval A, because IC pin3 is an OUTPUT. Signal flows IC3 -> A, and the matching A at the right connects to MB D0. Do not alter the input arrow ending at "2 1A".
+2. Restore the red text "MB 獨立供電" inside the lower right green MB panel, below its GND terminal.
+Keep no capacitor anywhere. This is a minimal edit: do not add wires or change any pin connection.

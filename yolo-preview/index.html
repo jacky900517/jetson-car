@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOLO 車道線預覽</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#101818;color:#eef4ef}
+*{box-sizing:border-box}body{margin:0;padding:28px;max-width:1500px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+h1{font-size:28px;margin:6px 0}p{color:#afc1ba;line-height:1.6;margin:8px 0}
+.tag{font-size:12px;letter-spacing:.12em;color:#86e0ae}#state{border:1px solid #385247;border-radius:20px;padding:8px 16px;white-space:nowrap;flex-shrink:0}
+.panel{border:1px solid #30433c;border-radius:16px;overflow:hidden;background:#16211e}
+.labels{display:grid;grid-template-columns:1fr 1fr;padding:13px 18px;border-bottom:1px solid #30433c;font-size:14px}
+.labels span:last-child{padding-left:18px;color:#86e0ae}
+.view{position:relative;min-height:230px;aspect-ratio:5/1;background:#080e0c;display:grid;place-items:center}
+#frame{width:100%;display:block}#steeringOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#steeringLine,#steeringShadow{fill:none;stroke-linejoin:round;stroke-linecap:round}[hidden]{display:none!important}#empty{position:absolute;padding:24px;text-align:center;color:#b5c9bf}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:18px 0}
+.stat{padding:18px;background:#192722;border:1px solid #30433c;border-radius:12px}.stat label{display:block;font-size:13px;color:#afc1ba}.stat strong{display:block;font-size:27px;margin-top:8px}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:22px 0}
+button{border:1px solid #50725f;border-radius:9px;background:#244733;color:#fff;padding:12px 18px;font:inherit;cursor:pointer}
+button.secondary{background:transparent}button:disabled{opacity:.5;cursor:not-allowed}
+input{accent-color:#8ae0ac;width:200px;vertical-align:middle}
+.note{background:#1b2923;border-left:3px solid #86e0ae;padding:12px 16px;font-size:14px}
+#error,#recordError{color:#ffb9a9;white-space:pre-wrap}a{color:#86e0ae}
+.recording{padding:22px;margin:24px 0}.section-title{display:flex;gap:12px;align-items:center;justify-content:space-between}
+h2{font-size:21px;margin:0}.badge{font-size:13px;border:1px solid #50725f;border-radius:20px;padding:6px 12px;white-space:nowrap}
+.badge[data-state=recording]{color:#ffb9a9;border-color:#a74f43}.badge[data-state=processing]{color:#f0d298;border-color:#8b753b}
+.focus-panel{padding:16px 20px;margin:18px 0}.focus-panel h2{font-size:18px}.focus-panel p{font-size:13px;margin:6px 0;line-height:1.5}.focus-panel .controls{margin:12px 0}
+.recording .controls{margin:18px 0 12px}.record-start{background:#853e33;border-color:#b26659}.record-stop{background:#e8efe9;color:#12261a}
+.record-metrics{display:flex;gap:10px 24px;flex-wrap:wrap;font-size:14px;color:#afc1ba}.record-metrics strong{color:#eef4ef;font-variant-numeric:tabular-nums;font-size:17px;margin-left:6px}
+.record-help{font-size:13px}.recordings{border-top:1px solid #30433c;margin-top:22px;padding-top:16px}
+.recordings h3{font-size:16px;margin:0 0 8px}.record-list{list-style:none;margin:0;padding:0}
+.record-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #30433c}
+.record-item:last-child{border-bottom:0}.record-name{font-size:14px;overflow-wrap:anywhere}.record-meta{font-size:12px;color:#afc1ba;margin-top:4px}
+.downloads{display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap}.downloads a{font-size:13px;border:1px solid #50725f;border-radius:7px;padding:8px 12px;text-decoration:none}
+.muted{font-size:13px;color:#afc1ba}
+.drive-panel{padding:20px;margin:18px 0;border-color:#416c57}.drive-panel h2{font-size:20px}.drive-panel p{font-size:13px}.drive-grid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.drive-metrics{display:flex;gap:12px 28px;flex-wrap:wrap;font-size:13px;color:#afc1ba;margin:14px 0}.drive-metrics strong{display:block;color:#eef4ef;font-size:20px;margin-top:4px}.drive-actions{display:flex;gap:10px;flex-wrap:wrap}.drive-actions button{font-weight:650}.drive-stop-info{border:1px solid #6d6041;background:#29271d;border-radius:10px;padding:12px 14px;margin-top:14px}.drive-stop-info .section-title{flex-wrap:wrap}.drive-stop-info strong{font-size:14px;color:#f0d298}.drive-stop-info p{margin:6px 0 0}.emergency{background:#a63e36;border-color:#df8072;min-width:150px;min-height:58px;font-size:18px}.drive-panel details{border-top:1px solid #30433c;padding-top:12px;margin-top:16px}.drive-panel summary{font-size:13px;cursor:pointer;color:#bcd2c6}.drive-panel input[type=checkbox]{width:auto}.drive-panel .controls{margin:12px 0 0}.badge[data-state=waiting]{color:#f0d298;background:#3c3420;border-color:#8b753b}.badge[data-state=active]{color:#9becbc;background:#254b33;border-color:#63b681}#driveError{color:#ffb9a9}#guidanceState{font-variant-numeric:tabular-nums}.overlay-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:9px 18px;color:#b9ccc1;font-size:12px}.overlay-legend strong{color:#80d9f7;font-weight:500}
+@media(max-width:650px){.drive-grid{grid-template-columns:1fr}.drive-actions{width:100%}.drive-actions button{flex:1}.overlay-legend{flex-direction:column;gap:4px}body{padding:16px}header{align-items:flex-start}h1{font-size:22px}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:24px}.view{min-height:170px}.labels{font-size:12px}.recording{padding:16px}.record-item{align-items:flex-start;flex-direction:column}.recording .controls button{flex:1}}
+</style>
+<header><div><div class="tag">YOLO26n-seg · 自訓練模型</div><h1>車道辨識與循跡</h1><p>辨識 lane · 1600×640 相機取景與分割結果即時比較</p></div><span id="state">連線中</span></header>
+<section class="panel"><div class="labels"><span>相機取景 · 1600×640</span><span>車道線遮罩 · 建議行進路線</span></div><div class="view"><img id="frame" alt="左側 1600×640 相機取景，右側相同取景的車道線辨識結果" hidden><svg id="steeringOverlay" viewBox="0 0 3200 640" preserveAspectRatio="xMidYMid meet" aria-label="根據同一影格的標線估計建議行進路線" hidden>
+<defs><marker id="steeringArrow" markerWidth="5" markerHeight="5" refX="3.2" refY="2.5" orient="auto"><path id="steeringArrowLine" d="M0,0 L4,2.5 L0,5" fill="none" stroke="#80d9f7" stroke-width="1" stroke-linejoin="round"/></marker></defs>
+<g id="steeringCoordinates" transform="translate(1600 0)"><polyline id="steeringShadow" stroke="#06191e" stroke-width="19" opacity=".8"/><polyline id="steeringLine" stroke="#80d9f7" stroke-width="9" marker-end="url(#steeringArrow)"/><circle id="steeringTarget" r="13" fill="#101818" stroke="#80d9f7" stroke-width="5"/><text id="steeringTargetLabel" fill="#e8f8ff" stroke="#081512" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-size="32" font-weight="600">前視點</text></g></svg><div id="empty">正在連接預覽服務…</div></div><div class="overlay-legend"><span><strong>藍線</strong>：雙線中心 · <strong style="color:#f0bd69">橘線</strong>：單線推估 · <strong>圓點</strong>：前視點</span><span id="guidanceState">等待同影格方向預覽</span><span id="guidanceGeometry">等待可見範圍</span></div></section>
+<section class="panel drive-panel" aria-labelledby="driveTitle">
+<div class="section-title"><h2 id="driveTitle">研發模式 · 手動開始／停止</h2><span id="driveState" class="badge" role="status">預設關閉</span></div>
+<div class="drive-grid"><div><p id="driveMessage" role="status">連接 UART 後即可手動開始；車道品質不限制起步或持續輸出。</p><p id="driveVisionReason" class="muted">等待車道幾何判斷…</p><div class="drive-metrics"><span>UART 連線<strong id="driveLink">未連接</strong></span><span>預估方向<strong id="driveSuggestion">等待影像</strong></span><span id="driveEligibilityMetric" hidden>自走條件<strong id="driveEligibility">等待影像</strong></span><span>已送出的控制<strong id="driveCommand">停止</strong></span><span>車端 PWM<strong id="driveReported">—</strong></span><span>編碼器累計 A／B<strong id="driveEncoders">—</strong></span></div></div><button id="driveStop" class="emergency">■ 立即停車</button></div>
+<div class="drive-actions"><button id="driveConnect" class="secondary" disabled>連接 UART</button><button id="driveDisconnect" class="secondary" disabled>斷開 UART</button><button id="driveRearm" class="secondary" disabled>重新就緒</button><button id="driveStart" disabled>開始輸出 PWM</button></div>
+<div id="driveStopInfo" class="drive-stop-info" hidden><div class="section-title"><strong>最近停車紀錄</strong><span id="driveStopWhen" class="muted"></span></div><p id="driveStopReason"></p><p id="driveStopVision" class="muted"></p></div><p id="driveError" role="alert"></p><p class="muted">研發模式不檢查車道起步條件，也不因漏線、單線時間、影像停更、網頁切到背景、重新整理或關閉而停車。有新方向就更新轉向，沒有新方向就保持上一次轉向；尚無方向時置中。請按「立即停車」結束，或使用實體停止手段。UART 失聯、控制迴圈停頓與車端硬體故障仍會停車。「重新就緒」不會自行啟動。</p>
+<details><summary>低速與轉向設定</summary><div class="controls"><label>基礎 PWM <input id="drivePwm" type="range" min="30" max="80" step="1" value="60"> <output id="drivePwmValue">60</output> / 255</label><label><input id="driveInvert" type="checkbox"> 反轉左右轉向</label><button id="driveSettings" class="secondary" disabled>套用設定</button></div><p class="muted">PWM 可調 30–80，停止時套用；這是 0–255 輸出指令，不是速度或百分比。轉彎及單線不再額外降低 PWM。若車端已有 PWM 而編碼器未增加，需檢查起步輸出、電源、機構或編碼器。</p></details>
+</section>
+<section class="panel recording focus-panel" aria-labelledby="focusTitle">
+<div class="section-title"><h2 id="focusTitle">鏡頭對焦</h2><span id="focusState" class="badge">讀取中</span></div>
+<p>先讓近處標線清楚，再固定對焦錄影。距離改變時，可重新開啟自動對焦或調整手動數值。</p>
+<div class="controls"><button id="focusAuto">自動對焦</button><button id="focusLock" class="secondary">固定目前對焦</button><label>手動焦距 <input id="focusPosition" type="range" min="0" max="1023" step="1" value="290"> <output id="focusValue">—</output></label><button id="focusApply" class="secondary">套用手動焦距</button></div>
+<p id="focusDetail" class="record-help" role="status">正在確認相機的對焦功能…</p>
+<p class="record-help">調整時直接看上方原始畫面；數值是鏡頭位置，不是距離。固定目前對焦會停止自動調整，錄影期間仍可手動更改。</p>
+</section>
+<div class="stats">
+<div class="stat"><label>相機實際取像</label><strong id="cameraFps">—</strong></div>
+<div class="stat"><label>實際處理更新率</label><strong id="fps">—</strong></div>
+<div class="stat"><label>模型推論耗時</label><strong id="inference">—</strong></div>
+<div class="stat"><label>辨識到的標線區塊</label><strong id="count">—</strong></div>
+<div class="stat"><label>取得影像後經過</label><strong id="age">—</strong></div>
+</div>
+<div class="controls"><button id="start">開始預覽</button><button id="stop" class="secondary">停止相機</button><label>信心門檻 <input id="confidence" type="range" min=".05" max=".90" step=".05" value=".25"> <output id="threshold">0.25</output></label></div>
+<p id="error" role="alert"></p>
+<p id="detail">TensorRT FP16 · 載入狀態中</p>
+
+<section class="panel recording" aria-labelledby="recordTitle">
+<div class="section-title"><h2 id="recordTitle">錄製跑道，準備訓練</h2><span id="recordState" class="badge" role="status">確認狀態中</span></div>
+<p>保存與左側取景一致的 1600×640 相機影片，不含 YOLO 遮罩或文字。可搭配本頁的循跡測試錄影；手動操作時請先停止自動循跡。</p>
+<div class="controls"><button id="recordStart" class="record-start" disabled>● 開始錄影</button><button id="recordStop" class="record-stop" disabled>■ 停止並儲存</button></div>
+<div class="record-metrics"><span>錄影時間<strong id="recordElapsed">00:00</strong></span><span>已錄幀數<strong id="recordFrames">0</strong></span><span>略過幀數<strong id="recordDropped">0</strong></span><span>影像尺寸<strong id="recordSize">—</strong></span></div>
+<p id="recordMessage" role="status" class="record-help">先開始預覽，再按「開始錄影」。</p>
+<p id="recordError" role="alert"></p>
+<p class="record-help">關閉網頁或網路中斷時，Orin 會繼續錄影；單次最多 10 分鐘。停止後會轉換成 MP4，完成後可下載。停止相機也會結束錄影；「停止並儲存」則保留相機預覽。</p>
+<div class="recordings"><h3>已完成的錄影</h3><p class="muted">影片保存在 Orin。下載到 Mac 後，可抽幀、標註車道線，再用於訓練；JSON 提供這段影片的錄製資訊。</p><p id="recordListStatus" class="muted" role="status">正在讀取錄影列表…</p><ul id="recordList" class="record-list"></ul></div>
+</section>
+<p class="note">使用你標註跑道後訓練的 YOLO26n-seg，類別為 lane。近距離大彎仍可能漏檢，寬幅取景保留相機左右寬度、裁掉上下區域；請對照左側畫面。綠色表示模型判斷的標線，信心分數不是實測準確率。研發模式需連接 UART 並手動啟動；模型與幾何只提供轉向建議，不作為行駛門檻。</p>
+<p>畫面停更超過 2 秒會隱藏結果。切換到其他相機程式前，請先按「停止相機」。<br>相機 FPS 是實際收到的影格率；辨識更新率包含取像等待、前後處理與編碼，不是瀏覽器播放幀率；影像時間不含曝光、USB 緩衝與瀏覽器顯示延遲。</p>
+<script>
+const $=id=>document.getElementById(id);
+let busy=false,objectURL=null,frameAbort=null,lastOK=0,lastStatus=null,statusKnown=false,revision=0,operationError="";
+let focusDirty=false;
+const driveOwner=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,"0")).join("");
+let driveBusy=false,startingDrive=false,stoppingDrive=false,driveRevision=0,ownsDrive=false,ownedRunId=null,heartbeatBusy=false,driveDirty=false,driveError="",overlayTime=0,lastDriveStop=null;
+const driveLinkLabels={disconnected:"未連接",probing:"確認韌體中",handshake:"連線確認中",connected:"已連接",error:"連線錯誤"};
+const directionLabels={left:"左轉",right:"右轉",straight:"直行",unknown:"無法判定"};
+let listBusy=false,listSignature=null,lastListAttempt=0,lastRecordingState=null;
+const labels={running:"預覽中",starting:"載入模型／相機",stopped:"相機已停止",stale:"等待新畫面",error:"預覽錯誤"};
+const recordLabels={idle:"待命",recording:"● 錄影中",processing:"正在儲存 MP4",error:"錄影錯誤"};
+const stopReasons={max_duration:"已達單次 10 分鐘上限，錄影自動結束。",low_disk:"可用磁碟空間不足，錄影自動結束。",camera_stale:"連續 3 秒未取得新的相機影像，錄影自動結束。",camera_error:"相機發生錯誤，錄影自動結束。",camera_stopped:"相機已停止，因此結束本次錄影。",user:"已停止本次錄影。"};
+const duration=seconds=>{const n=Math.max(0,Math.floor(Number(seconds)||0));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");};
+const size=bytes=>Number(bytes)>=1048576?(Number(bytes)/1048576).toFixed(1)+" MB":Math.ceil((Number(bytes)||0)/1024)+" KB";
+function controls(){
+ const s=lastStatus,rec=s?.recording?.state;
+ $("start").disabled=busy||!statusKnown||["running","starting"].includes(s?.state);
+ $("stop").disabled=busy||!statusKnown||s?.state==="stopped";
+ $("confidence").disabled=busy||driveBusy||stoppingDrive||!!s?.drive?.active;
+ for(const id of ["focusAuto","focusLock","focusApply","focusPosition"])$(id).disabled=busy||driveBusy||stoppingDrive||!!s?.drive?.active||!statusKnown||!s?.focus?.available;
+ $("recordStart").disabled=busy||!statusKnown||s?.state!=="running"||s?.age_ms==null||s.age_ms>2000||!["idle","error"].includes(rec);
+ $("recordStop").disabled=busy||!statusKnown||rec!=="recording";
+ driveControls();
+}
+function recordingStatus(s){
+ const r=s.recording;
+ if(!r){$("recordState").textContent="錄影功能尚未就緒";$("recordMessage").textContent="請等待服務更新完成後重新載入此頁。";return;}
+ $("recordState").textContent=recordLabels[r.state]||"狀態未知";$("recordState").dataset.state=r.state;
+ $("recordElapsed").textContent=duration(r.elapsed);$("recordFrames").textContent=String(r.frames||0);$("recordDropped").textContent=String(r.dropped||0);
+ $("recordSize").textContent=r.width&&r.height?`${r.width} × ${r.height}`:"—";$("recordError").textContent=r.error||"";
+ const reason=stopReasons[r.reason]||"";
+ const message=r.state==="recording"?"正在將原始影像保存到 Orin；錄影不會自行啟動車輛。"
+  :r.state==="processing"?(reason||"錄影已結束。")+"正在轉換並儲存 MP4；完成後會出現在下方列表，請稍候。"
+  :r.state==="error"?"錄影發生問題，請查看錯誤訊息；已完成的影片仍可從下方下載。"
+  :r.state==="idle"&&reason?reason+"影片已儲存，可從下方下載。"
+  :s.state==="running"?"相機已就緒，可以開始錄影。":"先開始預覽，再按「開始錄影」。";
+ $("recordMessage").textContent=message+(r.dropped>0?" 部分相機畫面未寫入，請檢查影片完整度。":"");
+ if(lastRecordingState!==r.state){lastRecordingState=r.state;refreshRecordings(true);}
+}
+function applyStatus(s){
+ lastStatus=s;statusKnown=true;lastOK=Date.now();$("state").textContent=labels[s.state]||s.state;$("error").textContent=operationError||s.error||"";
+ if(document.activeElement!==$("confidence")){$("confidence").value=s.confidence;$("threshold").value=Number(s.confidence).toFixed(2);}
+ const f=s.focus;
+ $("focusState").textContent=f?.available?(f.auto?"自動對焦中":"對焦已固定"):"對焦不可用";
+ $("focusDetail").textContent=f?.available?`相機回報鏡頭位置 ${f.position} · 支援 ${f.minimum}–${f.maximum}；請以標線是否清楚確認對焦。`:(f?.error||"尚未取得對焦資訊。");
+ if(f?.available&&!focusDirty&&document.activeElement!==$("focusPosition")){
+  $("focusPosition").min=f.minimum;$("focusPosition").max=f.maximum;$("focusPosition").step=f.step;
+  $("focusPosition").value=f.position;$("focusValue").value=f.position;
+ }
+ recordingStatus(s);driveStatus(s);controls();
+}
+function disconnected(){
+ if(ownsDrive&&!lastStatus?.drive?.development_mode)void haltDrive("連線中斷，已要求停止；請等待 Orin 回報。");
+ statusKnown=false;controls();$("driveState").textContent="車輛狀態未知";$("driveCommand").textContent="狀態未知";$("driveLink").textContent="連線待確認";$("driveReported").textContent="—";$("driveEncoders").textContent="—";$("driveMessage").textContent=lastStatus?.drive?.development_mode?"網頁失聯，Orin 可能仍持續輸出；需要停止時請使用實體停止手段。":"無法確認車輛狀態；請等待 Orin 回報停止。";$("state").textContent="連線中斷";$("recordState").textContent="錄影狀態未知";$("recordState").dataset.state="unknown";
+ $("recordMessage").textContent="無法確認錄影狀態；Orin 上的錄影可能仍在進行，恢復連線後再確認。";
+}
+function downloadLink(url,label){
+ if(typeof url!=="string"||!url)return null;
+ try{const parsed=new URL(url,location.href);if(parsed.origin!==location.origin||!["http:","https:"].includes(parsed.protocol))return null;
+  const a=document.createElement("a");a.href=parsed.href;a.textContent=label;a.setAttribute("download","");return a;
+ }catch{return null;}
+}
+async function refreshRecordings(force=false){
+ if(listBusy||(!force&&Date.now()-lastListAttempt<5000))return;
+ listBusy=true;lastListAttempt=Date.now();
+ try{
+  const r=await fetch("/api/recordings",{cache:"no-store",signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error("暫時無法讀取錄影列表");
+  const data=await r.json();if(!Array.isArray(data.recordings))throw Error("錄影列表格式錯誤");
+  const signature=JSON.stringify(data.recordings);
+  if(signature!==listSignature){
+   const fragment=document.createDocumentFragment();
+   for(const item of data.recordings){
+    const li=document.createElement("li");li.className="record-item";
+    const description=document.createElement("div"),name=document.createElement("div"),meta=document.createElement("div"),links=document.createElement("div");
+    name.className="record-name";name.textContent=item.name;meta.className="record-meta";
+    const created=new Date(item.created),time=Number.isNaN(created.getTime())?"":created.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});
+    meta.textContent=[time,duration(item.duration),`${item.width} × ${item.height}`,`${item.frames} 幀`,size(item.bytes)].filter(Boolean).join(" · ");
+    description.append(name,meta);links.className="downloads";
+    const video=downloadLink(item.url,"下載 MP4"),metadata=downloadLink(item.metadata_url,"資訊 JSON");if(video)links.append(video);if(metadata)links.append(metadata);
+    li.append(description,links);fragment.append(li);
+   }
+   $("recordList").replaceChildren(fragment);listSignature=signature;
+  }
+  $("recordListStatus").textContent=data.recordings.length?"":"目前沒有已完成的錄影。";$("recordListStatus").hidden=!!data.recordings.length;
+ }catch(e){$("recordListStatus").hidden=false;$("recordListStatus").textContent=e.message+"；恢復連線後會重試。";}
+ finally{listBusy=false;}
+}
+function hide(message){$("steeringOverlay").setAttribute("hidden","");overlayTime=0;$("guidanceState").textContent="等待同影格方向預覽";$("guidanceGeometry").textContent="等待可見範圍";$("frame").hidden=true;driveControls();$("empty").hidden=false;$("empty").textContent=message;$("detail").textContent="YOLO26n-seg · 自訓練 lane · TensorRT FP16 · 取景與錄影 1600×640";for(const id of ["cameraFps","fps","inference","count","age"])$(id).textContent="—";}
+async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{}),signal:AbortSignal.timeout(path==="/api/drive/heartbeat"?1000:path.startsWith("/api/drive/")?3000:12000)});const data=await r.json();if(!r.ok){const e=Error(data.error||"操作失敗");e.confirmed=true;throw e;}return data;}
+async function action(path,body){if(busy||driveBusy||stoppingDrive)return;busy=true;const requestRevision=++revision;controls();let result=null;
+try{result=await api(path,body);if(requestRevision!==revision){result=null;return;}operationError="";if(path==="/api/focus")focusDirty=false;if(path==="/api/stop"){frameAbort?.abort();hide("相機已停止");}}
+catch(e){if(requestRevision!==revision)return;operationError=e.name==="TimeoutError"?"操作回應逾時，結果尚未確認；請等待狀態恢復後再操作。":e.message;$("error").textContent=operationError;if(!e.confirmed)disconnected();}
+finally{busy=false;revision++;if(result)applyStatus(result);else controls();}}
+function clearVisionStatus(reason="等待新影像後重新確認方向與自走條件。"){
+ $("driveSuggestion").textContent="等待影像";$("driveEligibility").textContent="等待新影像";$("driveVisionReason").textContent=reason;
+}
+function visionStatus(s){
+ if(s?.drive?.development_mode){
+  const g=s.metrics?.guidance,age=Number.isFinite(s.age_ms)?s.age_ms+Math.max(0,Date.now()-lastOK):null;
+  $("driveSuggestion").textContent=statusKnown&&s.state==="running"&&age!==null&&age<=300?(directionLabels[g?.direction]||"無新方向"):"無新方向";
+  $("driveVisionReason").textContent=s.drive.active?s.drive.message:"車道條件不限制起步；UART 就緒後按開始即可輸出 PWM。";
+  return;
+ }
+ if(!statusKnown){clearVisionStatus("連線中斷，方向與自走條件尚未確認。");return;}
+ if(!s||s.state!=="running"||$("frame").hidden){clearVisionStatus();return;}
+ const g=s.metrics?.guidance,age=Number.isFinite(s.age_ms)?s.age_ms+Math.max(0,Date.now()-lastOK):null;
+ if(age===null||age<0||age>2000){clearVisionStatus("影像時間無效或已過期，等待新影像後重新確認。");return;}
+ if(age>300){
+  $("driveSuggestion").textContent=g&&g.direction!=="unknown"?(directionLabels[g.direction]||"方向未明")+" · 舊影像":"等待影像";
+  $("driveEligibility").textContent="等待新影像";$("driveVisionReason").textContent="目前是舊影像，自走條件須等待新影像重新確認。";return;
+ }
+ $("driveVisionReason").textContent=g?.control_reason||g?.reason||"尚未取得可用的車道幾何。";
+ $("driveSuggestion").textContent=directionLabels[g?.direction]||"無法判定";
+ $("driveEligibility").textContent=g?(g.control_eligible===true?(g.state==="tracked"?"單線估計 · 僅能接續":"幾何條件已符合"):"幾何條件未符合"):"等待影像";
+}
+function driveControls(){
+ const s=lastStatus,d=s?.drive,pending=busy||driveBusy||stoppingDrive;
+ const fresh=statusKnown&&!$("frame").hidden&&s?.state==="running"&&Number.isFinite(s.age_ms)&&s.age_ms+Math.max(0,Date.now()-lastOK)<=300;
+ $("driveConnect").disabled=pending||!statusKnown||!d||!["disconnected","error"].includes(d.link);
+ $("driveDisconnect").disabled=pending||!statusKnown||!d||d.link==="disconnected";
+ $("driveRearm").disabled=pending||!statusKnown||!d||d.active||d.link!=="connected"||d.vehicle?.state!==0;
+ $("driveEligibilityMetric").hidden=!!d?.development_mode;
+ $("driveStart").disabled=pending||!statusKnown||!d?.can_start||!!d?.active||(!d.development_mode&&(!fresh||document.hidden));
+ $("driveStop").disabled=stoppingDrive;
+ for(const id of ["drivePwm","driveInvert","driveSettings"])$(id).disabled=pending||!statusKnown||!d||!!d.active;
+ visionStatus(s);
+}
+function driveStopStatus(stop){
+ if(stop&&typeof stop.reason==="string"&&stop.reason)lastDriveStop=stop;
+ if(!lastDriveStop)return;
+ const v=lastDriveStop.vision||{},date=new Date(lastDriveStop.at);
+ $("driveStopInfo").hidden=false;
+ $("driveStopWhen").textContent=Number.isNaN(date.getTime())?"":date.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});
+ $("driveStopReason").textContent=lastDriveStop.reason;
+ const details=[Number.isFinite(v.frame_age_ms)?`影像 ${Math.round(v.frame_age_ms)} ms`:"影像時間未知"];
+ if(Number.isFinite(v.detections))details.push(`辨識 ${v.detections} 段標線`);
+ if(v.geometry_reason)details.push(v.geometry_reason);
+ $("driveStopVision").textContent="停車當時："+details.join(" · ");
+}
+function driveStatus(s){
+ const d=s.drive;
+ if(ownsDrive&&(!d?.active||d.run_id!==ownedRunId)){ownsDrive=false;ownedRunId=null;}
+ const locked=d?.link==="connected"&&d.vehicle?.state===0&&!d.active,waiting=!!(d?.active&&d.vision_waiting),single=!!(d?.active&&d.control_mode==="single");
+ $("driveState").textContent=waiting?"減速等待車道":d?.active?(single?"單線循跡 · ":"循跡中 · ")+(ownsDrive?"本頁控制":"其他頁面"):locked?"車輛已鎖定":"自動循跡關閉";
+ if(d?.development_mode)$("driveState").textContent=d.active?({single:"單線推估運行中",vision:"依辨識轉向運行中",hold:"保持上次轉向 · 持續輸出",centred:"方向置中 · 持續輸出"}[d.control_mode]||"研發運行中"):locked?"車輛已鎖定":"研發模式 · 已停止";
+ $("driveState").dataset.state=waiting||single||d?.control_mode==="hold"?"waiting":d?.active?"active":"idle";
+ $("driveLink").textContent=d?.link==="connected"?"已連接 · "+({0:"車輛已鎖定",1:"等待中立確認",2:"車輛已就緒"}[d.vehicle?.state]||"車輛狀態待確認"):(driveLinkLabels[d?.link]||"尚未就緒");
+ $("driveMessage").textContent=(d?.message||"正在確認車輛控制功能…")+(locked?" UART 仍保持連接；請按「重新就緒」，待中立握手完成後再按開始。":"");
+ driveStopStatus(d?.last_stop);
+ visionStatus(s);
+ const c=d?.commanded,t=Number(c?.turn)||0;
+ $("driveCommand").textContent=c?.pwm?`PWM ${c.pwm} · ${t>0?"右 "+t:t<0?"左 "+Math.abs(t):"置中"}`:waiting?"中立減速":"停止";
+ const reported=d?.link==="connected"&&Number.isFinite(d.status_age_ms)&&d.status_age_ms<350?d.vehicle:null;
+ $("driveReported").textContent=Number.isFinite(reported?.pwm)?String(reported.pwm)+" / 255":"—";
+ $("driveEncoders").textContent=Number.isFinite(reported?.encoder_a)&&Number.isFinite(reported?.encoder_b)?`${reported.encoder_a} / ${reported.encoder_b}`:"—";
+ $("driveError").textContent=driveError;
+ if(d?.config&&!driveDirty){$("drivePwm").value=d.config.pwm;$("drivePwmValue").value=d.config.pwm;$("driveInvert").checked=!!d.config.invert_steering;}
+}
+async function driveAction(path,body={}){
+ if(busy||driveBusy||stoppingDrive)return;
+ if(path==="/api/drive/rearm"){driveControls();if($("driveRearm").disabled)return;}
+ if(path==="/api/drive/start"){
+  driveControls();if($("driveStart").disabled)return;
+  body={owner:driveOwner,stop_epoch:lastStatus.drive.stop_epoch};
+ }
+ driveBusy=true;startingDrive=path==="/api/drive/start";const token=++driveRevision;revision++;controls();
+ try{
+  const s=await api(path,body);if(token!==driveRevision)return;
+  if(path==="/api/drive/start"){
+   if(!(s.drive?.active&&s.drive.owner_confirmed===true&&Number.isInteger(s.drive.run_id))){if(!lastStatus?.drive?.development_mode)await haltDrive("啟動回報未確認，已要求停止。");else disconnected();return;}
+   ownsDrive=true;ownedRunId=s.drive.run_id;
+  }
+  if(path==="/api/drive/settings")driveDirty=false;
+  driveError="";applyStatus(s);
+ }catch(e){
+  if(token!==driveRevision)return;
+  driveError=e.name==="TimeoutError"?"車輛操作逾時，結果尚未確認。":e.message;$("driveError").textContent=driveError;
+  if(!e.confirmed){if(path==="/api/drive/start"&&!lastStatus?.drive?.development_mode)void haltDrive("啟動回應中斷，已要求停止。");disconnected();}
+ }finally{if(token===driveRevision){driveBusy=false;startingDrive=false;revision++;controls();}}
+}
+async function haltDrive(message=""){
+ // This path deliberately bypasses every other pending command.
+ ownsDrive=false;ownedRunId=null;startingDrive=false;
+ if(stoppingDrive)return;
+ const token=++driveRevision;revision++;driveBusy=false;stoppingDrive=true;driveError=message;controls();
+ $("driveState").textContent="正在停止";$("driveError").textContent=driveError;
+ try{const s=await api("/api/drive/stop");if(token===driveRevision)applyStatus(s);}
+ catch(e){if(token===driveRevision){driveError="停止回應未確認；連線恢復前請勿啟動。";$("driveError").textContent=driveError;disconnected();}}
+ finally{if(token===driveRevision){stoppingDrive=false;revision++;controls();}}
+}
+async function driveHeartbeat(){
+ if(lastStatus?.drive?.development_mode)return;
+ driveControls();
+ if(!ownsDrive||heartbeatBusy||stoppingDrive)return;
+ if(document.hidden||!statusKnown||Date.now()-lastOK>1500){void haltDrive("頁面未在前景或連線中斷，已要求停止。");return;}
+ heartbeatBusy=true;const token=driveRevision,runId=ownedRunId;
+ try{
+  const s=await api("/api/drive/heartbeat",{owner:driveOwner});
+  if(token!==driveRevision||!ownsDrive||runId!==ownedRunId)return;
+  if(!s.drive?.active||s.drive.run_id!==runId){ownsDrive=false;ownedRunId=null;}
+  if(lastStatus){lastStatus={...lastStatus,drive:s.drive};driveStatus(lastStatus);controls();}
+ }catch(e){if(token===driveRevision&&ownsDrive)void haltDrive("控制心跳中斷，已要求停止。");}
+ finally{heartbeatBusy=false;}
+}
+function readFrameMetadata(raw){try{const m=JSON.parse(raw);return m&&typeof m==="object"?m:null;}catch{return null;}}
+function drawGuidance(m){
+ const g=m?.guidance,w=m?.width,h=m?.height,age=m?.age_ms;
+ const valid=Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0&&Number.isFinite(age)&&age>=0&&age<2000&&Array.isArray(g?.path)&&g.path.length>=2&&g.path.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[0]<=w&&p[1]>=0&&p[1]<=h);
+ if(!valid){$("steeringOverlay").setAttribute("hidden","");overlayTime=0;$("guidanceState").textContent="沒有可用的同影格方向預覽";$("guidanceGeometry").textContent="等待可見範圍";return;}
+ $("steeringOverlay").setAttribute("viewBox",`0 0 ${w*2} ${h}`);$("steeringCoordinates").setAttribute("transform",`translate(${w} 0)`);
+ const points=g.path.map(p=>p.join(",")).join(" ");for(const id of ["steeringLine","steeringShadow"])$(id).setAttribute("points",points);
+ const single=g.state==="tracked",color=single?"#f0bd69":"#80d9f7";
+ for(const id of ["steeringLine","steeringArrowLine","steeringTarget"])$(id).setAttribute("stroke",color);
+ $("steeringLine").setAttribute("stroke-dasharray",age>300?"20 16":single?"12 9":"none");
+ const target=Array.isArray(g.target)&&g.target.length===2&&g.target.every(Number.isFinite)&&g.target[0]>=0&&g.target[0]<=w&&g.target[1]>=0&&g.target[1]<=h?g.target:null;
+ for(const id of ["steeringTarget","steeringTargetLabel"]){if(target)$(id).removeAttribute("hidden");else $(id).setAttribute("hidden","");}
+ if(target){
+  $("steeringTarget").setAttribute("cx",target[0]);$("steeringTarget").setAttribute("cy",target[1]);
+  const left=target[0]>w*.75;
+  $("steeringTargetLabel").setAttribute("x",target[0]+(left?-24:24));$("steeringTargetLabel").setAttribute("y",target[1]<45?target[1]+42:target[1]-22);$("steeringTargetLabel").setAttribute("text-anchor",left?"end":"start");
+ }
+ const observed=Array.isArray(g.observed_y)&&g.observed_y.length===2&&g.observed_y.every(y=>Number.isFinite(y)&&y>=0&&y<=h)?g.observed_y:null;
+ $("guidanceGeometry").textContent=[observed?`${single?"單線參考範圍":"雙線可見"} ${Math.round(Math.min(...observed)/h*100)}–${Math.round(Math.max(...observed)/h*100)}%`:"雙線可見範圍未提供",target?`前視點 ${Math.round(target[1]/h*100)}%`:"前視點未提供"].join(" · ")+"（畫面由上往下）";
+ $("steeringOverlay").removeAttribute("hidden");$("steeringOverlay").style.opacity=age<=300?"1":".45";overlayTime=Date.now()-age;
+ $("guidanceState").textContent=`${single?"單線推估 · ":""}預估${directionLabels[g.direction]||"方向未明"} · 幾何品質 ${Math.round(Number(g.confidence)||0)} / 100`;
+}
+$("driveConnect").onclick=()=>driveAction("/api/drive/connect");
+$("driveDisconnect").onclick=()=>driveAction("/api/drive/disconnect");
+ $("driveRearm").onclick=()=>driveAction("/api/drive/rearm");
+$("driveStart").onclick=()=>driveAction("/api/drive/start");
+$("driveStop").onclick=()=>haltDrive();
+$("drivePwm").oninput=()=>{driveDirty=true;$("drivePwmValue").value=$("drivePwm").value;};
+$("driveInvert").onchange=()=>{driveDirty=true;};
+$("driveSettings").onclick=()=>driveAction("/api/drive/settings",{pwm:Number($("drivePwm").value),invert_steering:$("driveInvert").checked});
+document.addEventListener("visibilitychange",()=>{if(lastStatus?.drive?.development_mode)return;if(document.hidden&&(ownsDrive||startingDrive))void haltDrive("頁面切到背景，已要求停止。");});
+window.addEventListener("pagehide",()=>{if(lastStatus?.drive?.development_mode)return;if(!ownsDrive&&!startingDrive)return;ownsDrive=false;startingDrive=false;ownedRunId=null;driveRevision++;revision++;void fetch("/api/drive/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",keepalive:true}).catch(()=>{});});
+setInterval(driveHeartbeat,350);
+setInterval(()=>{if(overlayTime){const age=Date.now()-overlayTime;if(age>2000){$("steeringOverlay").setAttribute("hidden","");overlayTime=0;}else if(age>300){$("steeringOverlay").style.opacity=".45";$("steeringLine").setAttribute("stroke-dasharray","20 16");}}},100);
+$("focusAuto").onclick=()=>action("/api/focus",{mode:"auto"});
+$("focusLock").onclick=()=>action("/api/focus",{mode:"lock"});
+$("focusPosition").oninput=()=>{focusDirty=true;$("focusValue").value=$("focusPosition").value;};
+$("focusApply").onclick=()=>action("/api/focus",{mode:"manual",position:Number($("focusPosition").value)});
+$("start").onclick=()=>action("/api/start");$("stop").onclick=()=>action("/api/stop");
+$("recordStart").onclick=()=>action("/api/record/start");$("recordStop").onclick=()=>action("/api/record/stop");
+$("confidence").oninput=()=>{$("threshold").value=Number($("confidence").value).toFixed(2);};
+$("confidence").onchange=()=>action("/api/settings",{confidence:Number($("confidence").value)});
+async function poll(){
+const requestRevision=revision;
+try{
+ const r=await fetch("/api/status",{cache:"no-store",signal:AbortSignal.timeout(2500)});if(!r.ok)throw Error("無法取得預覽狀態");
+ const s=await r.json();if(requestRevision!==revision||busy||driveBusy||stoppingDrive)return;applyStatus(s);refreshRecordings();
+ if(s.state==="running"){
+  const m=s.metrics;$("cameraFps").textContent=Number(m.camera_fps||0).toFixed(1)+" FPS";$("fps").textContent=m.fps.toFixed(1)+" FPS";$("inference").textContent=m.inference_ms.toFixed(1)+" ms";$("count").textContent=m.count;$("age").textContent=s.age_ms+" ms";
+  $("detail").textContent=`${s.model} · ${m.source_width||m.width}×${m.source_height||m.height} ${m.capture?.fourcc||""}（要求 30 FPS） → ${s.frame_mode==="letterbox"?"等比例補邊":"中央裁切"} ${m.width}×${m.height} · 錄影 ${m.width}×${m.height} · 模型等比例補邊 640×640 · 辨識處理 ${m.processing_ms.toFixed(1)} ms · 門檻 ${m.confidence.toFixed(2)}`+(m.count===0?" · 未偵測到標線":"");
+  const frameFetchStartedAt=Date.now(),controller=new AbortController();frameAbort=controller;const timer=setTimeout(()=>controller.abort(),2000);
+  try{const f=await fetch("/frame.jpg",{cache:"no-store",signal:controller.signal});if(!f.ok)throw Error("畫面已過期");
+   const metadata=readFrameMetadata(f.headers?.get("X-Frame-Metadata"));
+   const blob=await f.blob();if(requestRevision!==revision||busy||driveBusy||stoppingDrive)return;const url=URL.createObjectURL(blob);
+   try{const decoded=new Image();decoded.src=url;await decoded.decode();if(requestRevision!==revision||busy||driveBusy||stoppingDrive){URL.revokeObjectURL(url);return;}
+    $("frame").src=url;$("frame").hidden=false;$("empty").hidden=true;if(metadata&&Number.isFinite(metadata.age_ms))metadata.age_ms+=Date.now()-frameFetchStartedAt;drawGuidance(metadata);controls();if(objectURL)URL.revokeObjectURL(objectURL);objectURL=url;
+   }catch(e){URL.revokeObjectURL(url);throw e;}
+  }catch(e){if(requestRevision===revision&&!busy&&!driveBusy&&!stoppingDrive)hide("畫面暫時中斷，等待恢復…");}
+  finally{clearTimeout(timer);if(frameAbort===controller)frameAbort=null;}
+ }else{hide(s.error||labels[s.state]||"等待影像");}
+}catch(e){if(requestRevision===revision&&!busy&&!driveBusy&&!stoppingDrive){hide("連線中斷，等待恢復…");disconnected();}}
+finally{setTimeout(poll,100);}
+}
+setInterval(()=>{if(lastOK&&Date.now()-lastOK>3000&&!busy){hide("連線中斷，等待恢復…");disconnected();}},500);
+controls();refreshRecordings(true);poll();
+</script>
+</html>

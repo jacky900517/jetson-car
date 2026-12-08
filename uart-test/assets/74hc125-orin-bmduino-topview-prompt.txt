@@ -1,0 +1,40 @@
+Use case: precise-object-edit, electrical wiring infographic.
+Edit the attached image. The user requests EXACTLY these changes: replace the central 74HC125 buffer-symbol schematic with a large PHYSICAL DIP-14 IC TOP VIEW (notch at TOP), with the wires connected to the actual physical pins; remove the capacitor entirely. Preserve the diagram's Traditional Chinese title, subtitle, left blue Orin panel, right green MB panel, red/green/blue/black wire color system, clean readable educational appearance, 3.3V supply and all original UART connections. You may increase vertical space and central-panel width to route wires clearly. Do not add a second inset.
+
+Center heading: "U1 · 74HC125"
+Subheading: "DIP-14 頂視圖 · 缺口朝上"
+Draw one tall rectangular DIP IC with a semicircular notch at its top and a pin-1 dot near its upper-left corner. It MUST have exactly seven distinct metal legs on its left and seven on its right. Large legible pin numbers and names.
+Physical pin positions (mandatory, top view):
+LEFT side top-to-bottom:
+1 /OE1
+2 1A
+3 1Y
+4 /OE2
+5 2A
+6 2Y
+7 GND
+RIGHT side top-to-bottom:
+14 VCC
+13 /OE4
+12 4A
+11 4Y
+10 /OE3
+9 3A
+8 3Y
+Label the body "74HC125". There is NO triangle buffer symbol anywhere in the new center panel.
+
+Mandatory netlist — keep the connections electrically identical:
+RED: Orin J12 physical Pin 1 "3.3V" -> IC pin14 "VCC" on UPPER RIGHT. Route outside the IC, over its top then into upper-right pin14. Never connect this supply wire to any other right-side leg or to MB power.
+GREEN input: Orin physical Pin 8 "TX" -> IC pin2 "1A", second leg from TOP on LEFT.
+GREEN output: IC pin3 "1Y", third leg from TOP on LEFT -> MB "D0 · RX". IMPORTANT: pin3 really is on the LEFT of a notch-up DIP14. Show a separate routed output wire from THIS left-side pin, bending around the exterior of the IC to the right-hand MB. Never originate this output from a right-side pin. No wire should pass through the IC body or appear to join an unrelated IC leg. Arrow points toward MB D0.
+BLUE direct return: MB "D1 · TX" -> Orin physical "Pin 10 · RX", arrow toward Orin. Route through a clear corridor below the DIP IC, without connecting to ANY IC leg.
+BLACK common ground: Orin physical "Pin 6 · GND" connected to MB "GND", IC pin7 "GND" (bottom LEFT) AND IC pin1 "/OE1" (top LEFT). Clearly show both pin1 and pin7 grounded. It is acceptable to use short pin-to-GND-symbol branches tied by the shared GND label to keep crossings clear. Label near pin1 "/OE 接 GND：啟用輸出".
+MB note remains exactly "MB 獨立供電".
+
+Remove C1, its two-plate symbol, ALL capacitor-only wires, and ALL text "0.1 µF", "100 nF", "靠近 IC 放置". Do not replace it with any other component. Do not mention a capacitor in the edited image.
+
+To identify unused physical pins clearly without excessive wires, add one compact note beneath the chip, separate from the direct blue return wire:
+"其餘 IC 腳：4、10、13 → 3.3V；5、9、12 → GND；6、8、11 → 留空"
+It can wrap across 2-3 short lines. Do not incorrectly depict unused outputs tied to ground.
+
+Prioritize correctness and readable routing. Arrange wires to avoid crossings; use visible little arc bridges wherever DIFFERENT nets must cross, never a junction dot. Only real shared connections receive filled dots. Retain "Jetson Orin Nano（J12）→ BM53A367A｜3.3V 邏輯｜115200 baud" and "74HC125 UART 接線圖" accurately. Clearly distinguish Orin physical pin numbers from IC pin numbers. No USB adapter, no 5V connection, no connection between the two boards' power supplies, no decorative unrelated components, no photo perspective. The middle chip is flat TOP VIEW, not a schematic gate and not bottom view.

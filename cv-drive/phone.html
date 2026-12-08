@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111417">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>行車手機控制</title>
+<style>
+  :root { --bg:#111417; --panel:#1b2025; --line:#2c333a; --text:#e6ecef; --dim:#95a2ab; --ok:#5ad28a; --warn:#f0b44c; --bad:#ef5b5b; --accent:#4aa3ff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif; }
+  body { padding-bottom:calc(112px + env(safe-area-inset-bottom)); }
+  header { padding:calc(12px + env(safe-area-inset-top)) 16px 4px; display:flex; justify-content:space-between; align-items:baseline; }
+  h1 { font-size:18px; margin:0; }
+  header a { color:var(--accent); font-size:13px; text-decoration:none; }
+  main { padding:8px 16px; display:grid; gap:12px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  h2 { font-size:15px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  h2 b { font-size:14px; font-weight:600; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button { background:#2a3139; color:var(--text); border:1px solid #3a434c; border-radius:12px; padding:16px 10px; font-size:18px; min-height:62px; touch-action:manipulation; }
+  button:active:not(:disabled) { background:#3a444e; }
+  button:disabled { opacity:.35; }
+  button.go { background:#1f6b3f; border-color:#2a8a52; font-weight:700; }
+  button.wide { grid-column:1 / -1; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
+  .stat { background:#151a1e; border-radius:8px; padding:6px 9px; min-width:0; }
+  .stat span { display:block; color:var(--dim); font-size:12px; }
+  .stat b { display:block; font-size:15px; overflow-wrap:anywhere; }
+  .msg { margin-top:8px; padding:7px 9px; border-radius:8px; background:#151a1e; color:var(--dim); font-size:13px; overflow-wrap:anywhere; }
+  input[type=text] { width:100%; background:#151a1e; color:var(--text); border:1px solid #3a434c; border-radius:8px; padding:10px; font-size:16px; }
+  .checks { display:flex; flex-wrap:wrap; gap:6px 16px; margin:8px 0 10px; font-size:14px; }
+  .checks label { display:flex; gap:6px; align-items:center; }
+  .checks input { width:20px; height:20px; }
+  .on { color:var(--ok); } .wait { color:var(--warn); } .bad { color:var(--bad); }
+  #error { color:var(--bad); background:#2a1517; }
+  .estop { position:fixed; left:0; right:0; bottom:0; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); }
+  .estop { display:grid; grid-template-columns:1fr 1fr 1.35fr; gap:8px; }
+  .estop button { min-height:84px; font-size:22px; font-weight:800; padding:8px 4px; line-height:1.2; }
+  .estop button.go { background:#1f6b3f; border-color:#2a8a52; }
+  .estop #estop { background:#b3262b; border-color:#d43a3f; font-size:24px; letter-spacing:2px; }
+  .estop #estop:active { background:#d8343a; }
+  .estop small { display:block; font-size:13px; font-weight:600; opacity:.85; }
+</style>
+</head>
+<body>
+<header>
+  <h1>行車手機控制</h1>
+  <a href="/computer">完整頁面</a>
+</header>
+<main>
+  <section>
+    <h2>行車控制 <b id="vstate">—</b></h2>
+    <div class="stats">
+      <div class="stat"><span>UART</span><b id="link">—</b></div>
+      <div class="stat"><span>運行模式</span><b id="mode">—</b></div>
+      <div class="stat"><span>送出 PWM／轉向</span><b id="cmd">—</b></div>
+      <div class="stat"><span>輪速 tick/s</span><b id="wspeed">—</b></div>
+      <div class="stat" style="grid-column:1 / -1"><span>圈速（感應器）</span><b id="laptime">—</b></div>
+    </div>
+    <div class="msg" id="dmsg">—</div>
+  </section>
+
+  <section>
+    <h2>錄影 <b id="recstate">—</b></h2>
+    <div class="btns">
+      <button class="go" id="recstart">● 開始錄影</button>
+      <button id="recstop">■ 停止錄影</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>起跑模式 <b id="racephase">—</b></h2>
+    <input id="race_url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://192.168.0.149:8080/go">
+    <div class="checks">
+      <label><input id="race_practice" type="checkbox">練習訊號也算</label>
+      <label><input id="race_stop" type="checkbox">旗標回 0 時停車</label>
+    </div>
+    <div class="btns" id="race_kind_btns" style="margin-bottom:10px">
+      <button id="kind_lap" data-kind="lap">繞圈</button>
+      <button id="kind_sprint" data-kind="sprint">直線衝刺</button>
+    </div>
+    <div class="btns">
+      <button class="go" id="racearm">開啟起跑模式</button>
+      <button id="racedisarm">關閉起跑模式</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>旗標值</span><b id="raceflag">—</b></div>
+      <div class="stat"><span>起跑時間</span><b id="racetime">—</b></div>
+      <div class="stat" style="grid-column:1 / -1"><span>中控台連線</span><b id="racelink">—</b></div>
+    </div>
+    <div class="msg" id="racemsg">—</div>
+  </section>
+
+  <section>
+    <details><summary style="color:var(--dim)">UART（停車後會自動重新就緒）</summary>
+      <div class="btns" style="margin-top:10px">
+        <button id="connect">連接 UART</button>
+        <button id="disconnect">中斷 UART</button>
+        <button id="rearm" class="wide">重新就緒</button>
+      </div>
+    </details>
+  </section>
+
+  <div class="msg" id="error" hidden></div>
+</main>
+<div class="estop">
+  <button class="go" id="start">開始</button>
+  <button class="go" id="resume">繼續</button>
+  <button id="estop">立即停車</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const owner = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+const modes = { vision: "依雙線", single: "單線推估", straight: "路口編碼器直行", island: "路口沿島區尖角", shortcut: "坡頂捷徑左轉", dash: "沿中央虛線", ramp: "坡腳對準坡道", hold: "保持上次轉向", centred: "置中前進", stopped: "停止" };
+const links = { connected: "已連接", disconnected: "未連接", connecting: "連接中", error: "錯誤" };
+const racePhases = { off: "關閉", armed: "等待綠燈", watching: "已起跑，監看停止" };
+const raceKeys = ["race_url", "race_practice", "race_stop"];
+let status = null, edited = new Set();
+
+function showError(text) { $("error").hidden = !text; $("error").textContent = text || ""; }
+
+async function post(path, body = {}) {
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.statusText);
+    showError("");
+    render(data);
+    return true;
+  } catch (e) { showError(e.message); return false; }
+}
+
+function render(s) {
+  status = s;
+  const d = s.drive, v = d.vehicle;
+  $("link").textContent = links[d.link] || d.link;
+  $("link").className = d.link === "connected" ? "on" : d.link === "error" ? "bad" : "";
+  $("vstate").textContent = v ? v.state_name + (v.reason_name && v.state !== 2 ? "（" + v.reason_name + "）" : "") : "—";
+  $("vstate").className = d.active ? "on" : v && v.state === 0 ? "wait" : "";
+  $("mode").textContent = (d.sprint ? "直線衝刺 · " : "") + (modes[d.control_mode] || d.control_mode);
+  $("cmd").textContent = d.commanded.pwm + " / " + d.commanded.turn;
+  $("wspeed").textContent = d.wheel_speed == null ? "—" : d.wheel_speed;
+  const lt = d.lap_timer || { laps: [], sensor_passes: [] }, last = lt.laps[lt.laps.length - 1];
+  $("laptime").textContent = !lt.sensor_passes.length ? (d.control_mode === "stopped" ? "—" : "等待通過感應器") :
+    [lt.current != null ? `本圈 ${lt.current.toFixed(1)} 秒` : "", last != null ? `上一圈 ${last.toFixed(2)} 秒` : "",
+     lt.laps.length > 1 ? `共 ${lt.laps.length} 圈` : ""].filter(Boolean).join(" · ") || "—";
+  $("dmsg").textContent = d.message || "—";
+  $("connect").disabled = d.link !== "disconnected" && d.link !== "error";
+  $("disconnect").disabled = d.link === "disconnected";
+  $("rearm").disabled = d.active || !(d.link === "connected" && v && v.state === 0);
+  $("start").disabled = !d.can_start;
+  $("resume").disabled = !d.can_resume;
+  $("resume").innerHTML = !d.can_resume || d.resume_pos == null ? "繼續" : `繼續<small>${(d.resume_pos / 1000).toFixed(1)}k</small>`;
+
+  const r = s.recording || {};
+  const recNames = { recording: "錄影中", processing: "轉檔中…", error: "錯誤", idle: "未錄影" };
+  $("recstate").textContent = (recNames[r.state] || "—") + (r.state === "recording" && r.elapsed != null ? ` ${r.elapsed.toFixed(0)} 秒` : "")
+    + (s.camera_state !== "running" ? " · 相機未啟動" : "") + (r.error ? " · " + r.error : "");
+  $("recstate").className = r.state === "recording" ? "bad" : r.state === "processing" ? "wait" : "";
+  $("recstart").disabled = r.state === "recording" || r.state === "processing" || s.camera_state !== "running";
+  $("recstop").disabled = r.state !== "recording";
+
+  const rc = s.race || {}, rcfg = rc.config || {};
+  if (!edited.has("race_url") && document.activeElement !== $("race_url")) $("race_url").value = rcfg.url || "";
+  if (!edited.has("race_practice")) $("race_practice").checked = !!rcfg.practice;
+  if (!edited.has("race_stop")) $("race_stop").checked = !!rcfg.stop_on_zero;
+  raceKind = rcfg.kind || "lap";
+  ["lap", "sprint"].forEach(k => $("kind_" + k).className = raceKind === k ? "go" : "");
+  $("racearm").textContent = `開啟起跑模式（${raceKind === "sprint" ? "直線衝刺" : "繞圈"}）`;
+  $("racephase").textContent = racePhases[rc.phase] || rc.phase || "—";
+  $("racephase").className = rc.phase === "armed" ? "wait" : rc.phase === "watching" ? "on" : "";
+  $("raceflag").textContent = rc.phase === "off" ? "—" : rc.flag == null ? "尚未讀到" : rc.flag;
+  $("racelink").textContent = rc.phase === "off" ? "—" : rc.online ? `正常 · ${rc.polled_ms_ago} ms 前` : "讀不到旗標" + (rc.error ? "：" + rc.error : "");
+  $("racetime").textContent = rc.started_at ? new Date(rc.started_at * 1000).toLocaleTimeString("zh-TW", { hour12: false }) : "—";
+  $("racemsg").textContent = rc.message || "—";
+  $("racearm").disabled = rc.phase !== "off" || !d.can_start;
+  $("racedisarm").disabled = rc.phase === "off";
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    render(await r.json());
+  } catch (e) { $("dmsg").textContent = "與 Orin 失去連線：" + e.message; }
+  setTimeout(poll, 300);
+}
+
+$("estop").onclick = () => post("/api/drive/stop");
+$("connect").onclick = () => post("/api/drive/connect");
+$("rearm").onclick = () => post("/api/drive/rearm");
+$("disconnect").onclick = () => post("/api/drive/disconnect");
+$("start").onclick = () => post("/api/drive/start", { owner, stop_epoch: status.drive.stop_epoch });
+$("resume").onclick = () => post("/api/drive/resume", { owner, stop_epoch: status.drive.stop_epoch });
+$("recstart").onclick = () => post("/api/record/start");
+$("recstop").onclick = () => post("/api/record/stop");
+let raceKind = "lap";
+function raceBody() { return { url: $("race_url").value, practice: $("race_practice").checked, stop_on_zero: $("race_stop").checked, kind: raceKind }; }
+["lap", "sprint"].forEach(k => $("kind_" + k).onclick = async () => {
+  raceKind = k;
+  ["lap", "sprint"].forEach(j => $("kind_" + j).className = j === k ? "go" : "");
+  $("racearm").textContent = `開啟起跑模式（${k === "sprint" ? "直線衝刺" : "繞圈"}）`;
+  await post("/api/race/settings", raceBody());
+});
+raceKeys.forEach(k => $(k).addEventListener("input", () => edited.add(k)));
+raceKeys.forEach(k => $(k).addEventListener("change", async () => { if (await post("/api/race/settings", raceBody())) edited.delete(k); }));
+$("racearm").onclick = async () => { if (await post("/api/race/arm", raceBody())) raceKeys.forEach(k => edited.delete(k)); };
+$("racedisarm").onclick = () => post("/api/race/disarm");
+poll();
+</script>
+</body>
+</html>

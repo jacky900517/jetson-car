@@ -1,0 +1,234 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		069BDCBD663722D898DED911 /* CarControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAFB9040D7C1E961E03E8A89 /* CarControlApp.swift */; };
+		AD85B5FADBDB0C7AE2B4141A /* DriveCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39FF24531643D86F34C29029 /* DriveCommand.swift */; };
+		CF8A4D27E1C506A7C75A76BE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3685E330EC5277A9DD5661C6 /* Assets.xcassets */; };
+		E5732F9634B38ED687A69A95 /* ControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86734D294151D0726CBE124 /* ControlView.swift */; };
+		EE23B66E210D6365BB1FBA1B /* CarBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FA5625063D2F4D194E1A2C /* CarBluetooth.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0112DAE3F84CB4DF5179BE01 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		3685E330EC5277A9DD5661C6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		38A007151ABE87CC01A5B6E9 /* CarControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = CarControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		39FF24531643D86F34C29029 /* DriveCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveCommand.swift; sourceTree = "<group>"; };
+		C7FA5625063D2F4D194E1A2C /* CarBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarBluetooth.swift; sourceTree = "<group>"; };
+		EAFB9040D7C1E961E03E8A89 /* CarControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarControlApp.swift; sourceTree = "<group>"; };
+		F86734D294151D0726CBE124 /* ControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7561BFB015D8F536760CB671 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B28B7AF69320201D1CF206EB = {
+			isa = PBXGroup;
+			children = (
+				BCE16DD0260827ECF338C787 /* CarControl */,
+				FBDC4F23F93125BBEEAE800C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BCE16DD0260827ECF338C787 /* CarControl */ = {
+			isa = PBXGroup;
+			children = (
+				EAFB9040D7C1E961E03E8A89 /* CarControlApp.swift */,
+				F86734D294151D0726CBE124 /* ControlView.swift */,
+				C7FA5625063D2F4D194E1A2C /* CarBluetooth.swift */,
+				39FF24531643D86F34C29029 /* DriveCommand.swift */,
+				3685E330EC5277A9DD5661C6 /* Assets.xcassets */,
+				0112DAE3F84CB4DF5179BE01 /* Info.plist */,
+			);
+			path = CarControl;
+			sourceTree = "<group>";
+		};
+		FBDC4F23F93125BBEEAE800C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				38A007151ABE87CC01A5B6E9 /* CarControl.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0E8A3AD980EC179856012B7E /* CarControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D61E3363DEF3F4E448C68105 /* Build configuration list for PBXNativeTarget "CarControl" */;
+			buildPhases = (
+				D3C3E067FC1BBCCEAA4D9313 /* Sources */,
+				7561BFB015D8F536760CB671 /* Frameworks */,
+				0189424A5A60FED329FA868E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CarControl;
+			productName = CarControl;
+			productReference = 38A007151ABE87CC01A5B6E9 /* CarControl.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					0E8A3AD980EC179856012B7E = {
+						CreatedOnToolsVersion = 26.6;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 793D6D7C60BD6329D6F91FDB /* Build configuration list for PBXProject "CarControl" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hant";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hant",
+				en,
+				Base,
+			);
+			mainGroup = B28B7AF69320201D1CF206EB;
+			productRefGroup = FBDC4F23F93125BBEEAE800C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0E8A3AD980EC179856012B7E /* CarControl */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0189424A5A60FED329FA868E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF8A4D27E1C506A7C75A76BE /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D3C3E067FC1BBCCEAA4D9313 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				069BDCBD663722D898DED911 /* CarControlApp.swift in Sources */,
+				E5732F9634B38ED687A69A95 /* ControlView.swift in Sources */,
+				EE23B66E210D6365BB1FBA1B /* CarBluetooth.swift in Sources */,
+				AD85B5FADBDB0C7AE2B4141A /* DriveCommand.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		639A7CA24D39909E713B47F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = 75MRY4P576;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarControl/Info.plist;
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wai0424.carcontrol.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7082CC0B6FC1282FCEABD07A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = 75MRY4P576;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarControl/Info.plist;
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wai0424.carcontrol.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		89E1FD6268CC0F221A2BE178 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E6DE6C99132752C914FEF632 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		793D6D7C60BD6329D6F91FDB /* Build configuration list for PBXProject "CarControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89E1FD6268CC0F221A2BE178 /* Debug */,
+				E6DE6C99132752C914FEF632 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D61E3363DEF3F4E448C68105 /* Build configuration list for PBXNativeTarget "CarControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7082CC0B6FC1282FCEABD07A /* Debug */,
+				639A7CA24D39909E713B47F7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

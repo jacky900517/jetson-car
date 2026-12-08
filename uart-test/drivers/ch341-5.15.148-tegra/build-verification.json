@@ -1,0 +1,9 @@
+{
+  "kernel": "5.15.148-tegra",
+  "vermagic": "5.15.148-tegra SMP preempt mod_unload modversions aarch64",
+  "source_sha256": "f66d070eab6235b8a5c7a06a283d2feecb8fa3d81bc1323c847c2d2cbf7bd410",
+  "module_sha256": "348a5a08a6ee90d9b45aaccad134cf97479057c65efa7b9e74352736a07e94de",
+  "import_crcs_checked": 28,
+  "shared_crcs_checked_against_installed_usbserial": 18,
+  "module_loaded": false
+}

@@ -1,0 +1,26 @@
+Correct the wiring errors in this image while preserving the Traditional Chinese title, the left Orin panel, the right MB panel, the central notch-UP DIP14 TOP VIEW, the colors, and the absence of a capacitor. This is an electrical accuracy repair. The present green wires, blue path and ground path are WRONG; erase those wires and redraw them according to the instructions below.
+
+Keep exactly 14 chip pins in their existing correct order: left top-bottom 1 /OE1, 2 1A, 3 1Y, 4 /OE2, 5 2A, 6 2Y, 7 GND; right top-bottom 14 VCC, 13 /OE4, 12 4A, 11 4Y, 10 /OE3, 9 3A, 8 3Y. Pin3 output is physically on the LEFT. There is NO used signal on the RIGHT of this IC. Only pin14 is a used connection on its right side. Leave right-side pins13..8 with short gray stubs only; never attach a colored signal wire to any of them.
+
+Make the diagram taller if needed for clear wire corridors under the IC. Move pin labels inside the IC body if needed to let wire endpoints visibly TOUCH their correct metal leg, with no gap.
+
+RED: Orin Pin1 3.3V -> chip pin14 VCC, upper-right leg. Keep the over-the-top route but make its endpoint clearly touch pin14's metal leg. It must not connect to ground.
+
+GREEN input: Orin Pin8 TX -> chip pin2 1A, second metal leg from top on LEFT. This line must land on pin2, NOT pin3. Do not draw any branch from it to ground. A simple horizontal line or one offset bend is best.
+GREEN output: a COMPLETELY SEPARATE wire starts at chip pin3 1Y, third metal leg on LEFT. From pin3 run a short distance LEFT, then DOWN outside the left edge of the chip, then RIGHT through open space BELOW the whole IC, then UP on its far right and onward to MB D0 RX. This is one continuous external wire around the IC; it must NOT pass through the chip body. Arrow toward MB D0. Do not draw any green line from pins12,11,10,9,8. Do not connect pin2 wire and pin3 wire together outside the chip.
+
+BLUE: MB D1 TX -> Orin Pin10 RX, directly. Route the entire middle portion BELOW the green output's under-chip route, with generous vertical separation. Blue wire touches NO IC pin, NEVER goes through the IC body, and has no connection dots at crossings.
+
+GROUNDS: Use separate standard labeled GND symbols to avoid the faulty long vertical line:
+- IC pin1 /OE1 gets its own short black branch to a nearby GND symbol, with "1 /OE1 接 GND" clearly labeled. Keep this branch entirely ABOVE the pin2 signal corridor.
+- IC pin7 GND gets a short black branch to its own GND symbol to the left and below pin7. Do not join that branch to the pin3 green output. A ground symbol represents the same common ground.
+- Orin Pin6 GND and MB GND must be connected by a CONTINUOUS black wire across the bottom of the main diagram, below the blue route. Add a GND symbol to this black wire.
+- Add the exact caption "所有 GND 符號必須共地". This explicitly means IC1, IC7, Orin GND and MB GND are all the same net.
+Delete the current long vertical black rail that accidentally feeds chip pin2, and repair the current disconnected MB GND wire.
+
+At any necessary different-net crossing, show a small arc bridge with no junction dot, never a T-junction or electrical junction dot. Use no capacitor.
+
+Keep the unused-pin note, but move it below ALL wire corridors so text overlaps no wires:
+"其餘 IC 腳：4、10、13 → 3.3V；5、9、12 → GND；6、8、11 → 留空"
+
+Final visual check before rendering: Orin TX goes ONLY into chip pin2; chip pin3 LEFT is the ONLY green output source to MB D0; blue return does NOT touch chip pin8; pin1 and pin7 have labeled common ground; MB ground is visibly connected to Orin ground; red power touches actual pin14; no capacitor.

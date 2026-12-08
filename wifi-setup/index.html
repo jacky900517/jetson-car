@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orin 校園 Wi-Fi 設定</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#10161c;color:#e7eef5;margin:0;padding:36px 18px}main{max-width:580px;margin:auto;padding:28px;background:#19232d;border:1px solid #354655;border-radius:16px}h1{margin:0 0 10px;font-size:24px}p{line-height:1.7;color:#c0cdd8}label{display:block;margin:20px 0 7px}input{width:100%;padding:12px;background:#10161c;color:#fff;border:1px solid #536779;border-radius:8px;font-size:16px}button{margin:20px 8px 0 0;border:0;border-radius:8px;padding:12px 18px;font-size:16px;background:#a7edb5;color:#13261a;cursor:pointer}button:disabled{opacity:.4;cursor:wait}button.secondary{background:#3a4a5b;color:#fff}.small{font-size:13px;color:#9fb1c2}#status{padding:16px;border-radius:8px;background:#10161c;white-space:pre-wrap}#actions{display:none}#error{color:#ffbbb0}a{color:#9ed4ff}</style>
+<main><h1>連接 ttuwifi</h1><p>讓 Orin 使用大同大學校園 Wi-Fi。透過目前的 Tailscale 連線填寫即可，不需終端機。</p>
+<form id="form" autocomplete="off"><label for="identity">校園「無線網路帳號」</label><input id="identity" name="identity" autocomplete="off" maxlength="256" required placeholder="使用校園系統顯示的 Wi-Fi 帳號">
+<label for="password">校園 Wi-Fi 密碼</label><input id="password" name="password" type="password" autocomplete="off" maxlength="256" required>
+<label for="system_password">Orin 的系統密碼（jetson 使用者）</label><input id="system_password" name="system_password" type="password" autocomplete="off" maxlength="256" required>
+<p class="small">系統密碼只用於本次網路設定，不寫入檔案或日誌。Wi-Fi 密碼在你確認「保留連線」後，交由 Orin 的網路管理程式儲存，供之後自動連線。所有欄位不會送進聊天。</p>
+<button id="submit" type="submit">連接校園 Wi-Fi</button></form>
+<p id="error" role="alert"></p><p id="status" role="status">正在讀取狀態…</p><div id="actions"><button id="confirm">保留連線</button><button class="secondary" id="cancel">回到原本網路</button></div>
+<p class="small">切換期間可能短暫失聯，請保留這個頁面與原本熱點。若未確認保留，約 2 分鐘後自動恢復原連線。此臨時設定頁開放約 30 分鐘。</p>
+<p class="small">設定：PEAP／MSCHAPv2、系統 CA 憑證、驗證網域 ttu.edu.tw。<a href="https://cc.ttu.edu.tw/p/16-1016-1729.php" target="_blank" rel="noreferrer">學校說明</a></p></main>
+<script>
+const $=id=>document.getElementById(id);const token=location.pathname.split('/')[1];let pending=false;
+async function send(action,data={}){const response=await fetch('./'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Setup-Token':token},body:JSON.stringify(data),signal:AbortSignal.timeout(10000)});const body=await response.json();if(!response.ok)throw Error(body.error);render(body)}
+function render(s){$('status').textContent=s.message;$('actions').style.display=s.state==='confirm'?'block':'none';$('submit').disabled=s.busy||pending||s.state==='done';for(const id of ['identity','password','system_password'])$(id).disabled=s.busy||s.state==='done';if(s.state==='error')$('error').textContent=s.message}
+$('form').onsubmit=async event=>{event.preventDefault();if(pending)return;pending=true;$('submit').disabled=true;$('error').textContent='';let data={identity:$('identity').value.trim(),password:$('password').value,system_password:$('system_password').value};try{await send('connect',data);$('password').value='';$('system_password').value=''}catch(error){$('error').textContent=error.message}finally{data=null;pending=false}};
+for(const action of ['confirm','cancel'])$(action).onclick=async()=>{try{await send(action)}catch(error){$('error').textContent=error.message}};
+async function poll(){try{const response=await fetch('./status',{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!response.ok)throw Error('status');render(await response.json())}catch(error){$('status').textContent='等待 Orin 連線恢復…請保留此頁與原本熱點。若此次切換未確認，約 2 分鐘後會自動回復。';$('actions').style.display='none';$('submit').disabled=true}finally{setTimeout(poll,1000)}}poll();
+</script></html>

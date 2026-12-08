@@ -1,0 +1,18 @@
+[Unit]
+Description=Lane development drive (OpenCV/YOLO, port 8084); camera only, UART stays disconnected
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/jetson/project/cv-drive
+# --autostart opens the camera only; UART and motors wait for the web page.
+ExecStart=/usr/bin/python3 /home/jetson/project/cv-drive/server.py --autostart
+Restart=on-failure
+RestartSec=3
+# Allow an in-progress recording to finish its MP4 conversion on stop.
+TimeoutStopSec=130
+StandardOutput=append:/home/jetson/project/.runtime/logs/cv-drive.log
+StandardError=append:/home/jetson/project/.runtime/logs/cv-drive.log
+
+[Install]
+WantedBy=default.target
